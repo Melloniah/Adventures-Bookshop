@@ -19,6 +19,12 @@ const ProductCard = ({ product, showSaleBadge = false }) => {
   // Safely get image URL
   const imageUrl = getImageUrl(product.image);
 
+  // Only treat original_price as a discount when it is higher than the price.
+  // The badge and the struck-through price both use this same check.
+  const price = Number(product.price) || 0;
+  const originalPrice = Number(product.original_price ?? product.originalPrice) || 0;
+  const hasDiscount = originalPrice > price;
+
   return (
     <div className="relative flex flex-col bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden group hover:shadow-lg transition-shadow h-full">
 
@@ -33,9 +39,9 @@ const ProductCard = ({ product, showSaleBadge = false }) => {
       </div>
 
       {/* Discount Badge */}
-      {product.original_price && product.original_price > product.price && (
+      {hasDiscount && (
         <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 text-xs rounded z-10">
-          -{Math.round(((product.original_price - product.price) / product.original_price) * 100)}%
+          -{Math.round(((originalPrice - price) / originalPrice) * 100)}%
         </div>
       )}
 
@@ -78,9 +84,9 @@ const ProductCard = ({ product, showSaleBadge = false }) => {
               <span className="text-lg font-bold text-blue-600">
                 KSh {product.price?.toLocaleString() || "0"}
               </span>
-              {(product.original_price || product.originalPrice) && (
+              {hasDiscount && (
                 <span className="text-sm text-gray-500 line-through ml-2">
-                  KSh {(product.original_price || product.originalPrice).toLocaleString()}
+                  KSh {originalPrice.toLocaleString()}
                 </span>
               )}
             </div>

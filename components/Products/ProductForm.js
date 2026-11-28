@@ -92,7 +92,18 @@ const handleSubmit = async (e) => {
     formData.append("slug", slug);
     formData.append("description", description);
     formData.append("price", String(price));
-    if (originalPrice) formData.append("original_price", String(originalPrice));
+
+    // original_price:
+    // - has a value  -> send it
+    // - blank on edit -> send "null" so the backend clears the old value
+    //   (an omitted or empty field means "unchanged" to FastAPI)
+    // - blank on create -> don't send
+    if (originalPrice !== "" && originalPrice !== null && originalPrice !== undefined) {
+      formData.append("original_price", String(originalPrice));
+    } else if (product?.id) {
+      formData.append("original_price", "null");
+    }
+
     formData.append("stock_quantity", String(stock));
     formData.append("category_id", String(categoryId));
     formData.append("is_active", String(isActive));
@@ -154,28 +165,43 @@ const handleSubmit = async (e) => {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <input
-          type="number"
-          placeholder="Discounted Price"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          required
-          className="border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
-        />
-        <input
-          type="number"
-          placeholder="Original Price"
-          value={originalPrice}
-          onChange={(e) => setOriginalPrice(e.target.value)}
-          className="border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
-        />
-        <input
-          type="number"
-          placeholder="Stock Quantity"
-          value={stock}
-          onChange={(e) => setStock(e.target.value)}
-          className="border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
-        />
+        <div>
+          <label className="block text-xs text-gray-600 mb-1">
+            Selling Price (what customers pay)
+          </label>
+          <input
+            type="number"
+            placeholder="Selling Price"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            required
+            className="border px-3 py-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-red-500"
+          />
+        </div>
+        <div>
+          <label className="block text-xs text-gray-600 mb-1">
+            Original Price (only if discounted)
+          </label>
+          <input
+            type="number"
+            placeholder="Leave empty if no discount"
+            value={originalPrice}
+            onChange={(e) => setOriginalPrice(e.target.value)}
+            className="border px-3 py-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-red-500"
+          />
+        </div>
+        <div>
+          <label className="block text-xs text-gray-600 mb-1">
+            Stock Quantity
+          </label>
+          <input
+            type="number"
+            placeholder="Stock Quantity"
+            value={stock}
+            onChange={(e) => setStock(e.target.value)}
+            className="border px-3 py-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-red-500"
+          />
+        </div>
       </div>
 
       {/* --- Category selector (now includes subcategories) --- */}
