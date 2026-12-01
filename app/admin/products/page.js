@@ -92,9 +92,16 @@ export default function AdminProducts() {
     setShowForm(true);
   };
 
+  // ✅ Close the form without saving
+  const handleCloseForm = () => {
+    setShowForm(false);
+    setEditingProduct(null);
+  };
+
   // ✅ After form save - refetch current page
   const handleFormSaved = async () => {
     setShowForm(false);
+    setEditingProduct(null);
     try {
       const res = debouncedSearch.trim()
         ? await adminAPI.searchProducts(debouncedSearch, currentPage, itemsPerPage)
@@ -229,12 +236,25 @@ export default function AdminProducts() {
         </div>
       )}
 
-      {/* Product Form Modal */}
+      {/* Product Form Modal: always visible on screen, scrolls if the form is tall */}
       {showForm && (
-           <ProductForm
-    product={editingProduct}
-   onSaved={handleFormSaved}
-  />
+        <div className="fixed inset-0 z-50 bg-black/50 overflow-y-auto p-3 sm:p-6">
+          <div className="relative w-full max-w-3xl mx-auto my-4 sm:my-8">
+            <button
+              type="button"
+              onClick={handleCloseForm}
+              aria-label="Close form"
+              className="absolute top-2 right-2 z-10 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-full w-8 h-8 flex items-center justify-center"
+            >
+              ✕
+            </button>
+            <ProductForm
+              key={editingProduct?.id ?? 'new'}
+              product={editingProduct}
+              onSaved={handleFormSaved}
+            />
+          </div>
+        </div>
       )}
     </div>
   );
