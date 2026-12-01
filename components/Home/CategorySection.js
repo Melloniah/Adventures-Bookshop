@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { categoryAPI } from "../../lib/api";
 
+// Exported because other components may import it
 export const categoryIcons = {
   "pre-school": "🎨",
   "grade-1": "✏️",
@@ -15,8 +16,6 @@ export const categoryIcons = {
   "technology": "💻",
   "books": "📚",
 };
-
-const featuredCategories = ["pre-school", "grade-1", "grade-2", "grade-3", "grade-4", "arts"];
 
 export default function CategorySection() {
   const [categories, setCategories] = useState([]);
@@ -46,13 +45,6 @@ export default function CategorySection() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const displayed = categories.flatMap((cat) => {
-    const isFeaturedParent = featuredCategories.includes(cat.slug);
-    const featuredSubs =
-      cat.subcategories?.filter((sub) => featuredCategories.includes(sub.slug)) || [];
-    return isFeaturedParent ? [cat, ...featuredSubs] : featuredSubs;
-  });
-
   // All categories flat list for dropdown
   const allCategories = categories.flatMap((cat) => [
     cat,
@@ -60,11 +52,11 @@ export default function CategorySection() {
   ]);
 
   return (
-    <section className="py-12 bg-gray-50">
+    <section className="py-8 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Header row: button on the left, title next to it */}
-        <div className="flex items-center gap-4 mb-8">
+        <div className="flex items-center gap-4">
 
           {/* All Categories dropdown trigger */}
           <div className="relative" ref={dropdownRef}>
@@ -143,32 +135,6 @@ export default function CategorySection() {
           <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
             Shop By Category
           </h2>
-        </div>
-
-        {/* Featured categories grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {displayed.map((cat) => (
-            <Link key={cat.id} href={`/products?category=${cat.slug}`} className="group">
-              <div className="p-6 rounded-lg text-center bg-white hover:shadow-lg transition-all hover:-translate-y-0.5 border border-gray-100">
-                <div className="text-3xl mb-3">{categoryIcons[cat.slug] || "🛒"}</div>
-                <h3 className="font-semibold text-gray-900 mb-1 group-hover:text-blue-700 text-sm sm:text-base">
-                  {cat.name}
-                </h3>
-                {cat.description && (
-                  <p className="text-xs sm:text-sm text-gray-500 line-clamp-2">
-                    {cat.description}
-                  </p>
-                )}
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        {/* Bottom link */}
-        <div className="mt-6 text-center">
-          <Link href="/categories" className="text-blue-700 font-semibold hover:underline text-sm sm:text-base">
-            View All Categories →
-          </Link>
         </div>
       </div>
     </section>
